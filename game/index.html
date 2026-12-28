@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora Ice — Curling Under the Northern Lights</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">
+      <div id="brandMark" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span></div>
+      <div>
+        <h1>AURORA ICE</h1>
+        <p>Curling under the northern lights</p>
+      </div>
+    </div>
+    <div id="scoreboard" aria-label="Scoreboard"></div>
+    <div id="topButtons">
+      <button id="btnMenu" type="button">Menu</button>
+      <button id="btnHelp" type="button">Help</button>
+      <button id="btnSound" type="button">Sound on</button>
+      <button id="btnPause" type="button">Pause</button>
+    </div>
+  </header>
+
+  <main id="stageWrap">
+    <canvas id="sheet" width="1280" height="560"></canvas>
+    <div id="banner" class="hidden"></div>
+    <div id="overlay" class="hidden"></div>
+  </main>
+
+  <footer id="controlbar">
+    <div id="turnBox">
+      <div id="turnLabel">End 1 · Aurora to throw</div>
+      <div id="message">Aim with the mouse, pick a curl, then hold and release to deliver.</div>
+    </div>
+    <div id="meters">
+      <div class="meter" id="curlMeter">
+        <label>Curl <span id="curlValue">out-turn</span></label>
+        <div class="track curlTrack"><div id="curlNeedle"></div><div class="curlCenter"></div></div>
+        <div class="meterKeys"><span>Q in-turn</span><span>E out-turn</span></div>
+      </div>
+      <div class="meter" id="powerMeter">
+        <label>Weight <span id="powerValue">draw</span></label>
+        <div class="track powerTrack"><div id="powerFill"></div><div class="powerTick" style="left:34%"></div><div class="powerTick" style="left:62%"></div></div>
+        <div class="meterKeys"><span>guard</span><span>draw</span><span>take-out</span></div>
+      </div>
+      <div class="meter" id="sweepMeter">
+        <label>Sweep stamina <span id="sweepValue">ready</span></label>
+        <div class="track sweepTrack"><div id="sweepFill"></div></div>
+        <div class="meterKeys"><span>hold S / mouse while sliding</span></div>
+      </div>
+    </div>
+    <div id="shotButtons">
+      <button id="btnPreview" type="button">Preview: on</button>
+      <button id="btnReplay" type="button">Replay shot</button>
+      <button id="btnSweep" type="button">Sweep!</button>
+    </div>
+  </footer>
+  <div id="hintbar">
+    <span><b>Mouse</b> aim</span><span><b>A / D</b> fine aim</span><span><b>Q / E</b> curl</span>
+    <span><b>Hold Space</b> charge weight, release to throw</span><span><b>Hold S</b> sweep</span>
+    <span><b>T</b> preview</span><span><b>R</b> replay</span><span><b>P</b> pause</span><span><b>H</b> help</span><span><b>M</b> mute</span>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
