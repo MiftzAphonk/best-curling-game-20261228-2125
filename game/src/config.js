@@ -1,99 +1,66 @@
-// Aurora Ice — sheet geometry, teams, difficulties, ladder and challenges.
-// World units are stylised metres: x runs hack -> house, y across the sheet.
+// config.js — sheet geometry, stone physics constants and shot-weight names.
+// The sheet is modelled in metres, hack at the left, house at the right,
+// exactly as the top-down view draws it: one coordinate system for the
+// physics, the AI planner, the trajectory preview and the renderer.
+'use strict';
 
-export const SHEET = {
-  length: 29,          // playable x span drawn on the ice
-  halfWidth: 4.5,      // sheet edge at y = +/- halfWidth
-  hackX: 1.2,          // delivery point
-  nearHogX: 6.0,       // near hog line
-  farHogX: 19.8,       // far hog line: a stone must cross it to count
-  teeX: 24.5,          // centre of the house (the button)
-  backX: 27.4,         // back line
-  ringRadii: [2.6, 1.75, 0.9, 0.28], // 12ft, 8ft, 4ft, button
-  stoneR: 0.34,
-  guardZoneStones: 5,  // five-rock free-guard rule
+const SHEET = {
+  length: 44,            // metres of ice drawn, hack to back boards
+  width: 4.75,           // regulation sheet width
+  hackX: 2.2,            // delivery point
+  houseX: 38.4,          // button (centre of the house)
+  houseR: 1.83,          // 12-foot ring radius
+  hogNearX: 8.0,         // near hog line (delivery must cross it in hand)
+  hogFarX: 32.4,         // far hog line: stop short untouched and you are out
+  backX: 40.9,           // back line: fully past it and the stone is removed
+  stoneR: 0.24,          // a touch large, so stones read clearly from above
 };
 
-export const PHYSICS = {
-  friction: 0.52,        // sliding deceleration, units/s^2
-  curlAccel: 0.058,      // peak sideways acceleration from rotation
-  restitution: 0.92,     // stone-on-stone bounce
-  stopSpeed: 0.045,      // below this a stone is at rest
-  sweepFrictionCut: 0.17,// sweeping removes this share of friction
-  sweepCurlCut: 0.72,    // ... and this share of curl, holding the line
-  minSpeed: 2.4,         // softest delivery (a short guard)
-  maxSpeed: 9.6,         // hardest delivery (a peel / runback)
+const PHYSICS = {
+  friction: 0.12,       // m/s^2 of ice drag on keen ice
+  curlRate: 0.009,       // lateral acceleration scale as the stone slows
+  restitution: 0.92,     // stone-on-stone elasticity (granite on granite)
+  sweepFriction: 0.62,   // sweeping multiplies drag by this…
+  sweepCurl: 0.45,       // …and holds the line this much straighter
+  stopSpeed: 0.02,       // below this a stone is at rest
+  maxWeight: 3.9,        // m/s at full charge: a firm peel
+  minWeight: 2.55,       // m/s at a tap: stops short of the hog line
 };
 
-export const TEAMS = [
-  {
-    id: 'aurora', name: 'Aurora', skip: 'You · Skip Aila',
-    handle: '#12c2a0', handleDark: '#0a7a63', glow: 'rgba(18,194,160,0.55)',
-  },
-  {
-    id: 'ember', name: 'Ember', skip: 'Ember skip',
-    handle: '#ff5a4e', handleDark: '#b23227', glow: 'rgba(255,90,78,0.55)',
-  },
+// Named weights, the language skips actually call shots in. The gauge in
+// the HUD is labelled with these, and the commentary uses them too.
+const SHOT_WEIGHTS = [
+  { upTo: 0.30, name: 'guard weight' },
+  { upTo: 0.52, name: 'draw weight' },
+  { upTo: 0.68, name: 'hack weight' },
+  { upTo: 0.86, name: 'take-out weight' },
+  { upTo: 1.01, name: 'peel weight' },
 ];
 
-export const DIFFICULTIES = {
-  rookie:   { label: 'Rookie',   aimNoise: 0.020, weightNoise: 0.055, plan: 0.45, sweep: 0.35 },
-  club:     { label: 'Club',     aimNoise: 0.011, weightNoise: 0.032, plan: 0.75, sweep: 0.65 },
-  champion: { label: 'Champion', aimNoise: 0.005, weightNoise: 0.016, plan: 1.0,  sweep: 0.92 },
-};
-
-// The Aurora Circuit: six skips guarding the northern trophy.
-export const LADDER = [
-  { name: 'Pippa of the Pines',   town: 'Pine Hollow',  difficulty: 'rookie',   ends: 4,
-    blurb: 'Throws cheerful draws and the odd accidental guard.' },
-  { name: 'Old Man Harju',        town: 'Frost Ferry',  difficulty: 'rookie',   ends: 4,
-    blurb: 'Slow ice, slower decisions, surprisingly heavy take-outs.' },
-  { name: 'Sister Lumi',          town: 'Candle Bay',   difficulty: 'club',     ends: 6,
-    blurb: 'Loves a corner guard and a freeze on your shot stone.' },
-  { name: 'The Kettunen Twins',   town: 'Twin Harbours', difficulty: 'club',    ends: 6,
-    blurb: 'One calls the line, the other sweeps like a storm.' },
-  { name: 'Captain Rime',         town: 'Rimewatch',    difficulty: 'champion', ends: 8,
-    blurb: 'Peels guards early and never wastes the hammer.' },
-  { name: 'The Aurora Warden',    town: 'Northlight',   difficulty: 'champion', ends: 8,
-    blurb: 'Keeper of the trophy. Reads curl like weather.' },
-];
-
-// One-shot puzzles: a frozen position, one stone, a clear job.
-export const CHALLENGES = [
-  { id: 'button', title: 'Kiss the Button', job: 'Draw your stone onto the button.',
-    stones: [], goal: 'button' },
-  { id: 'guard', title: 'Set the Guard', job: 'Stop a centre guard in front of the house.',
-    stones: [], goal: 'guard' },
-  { id: 'takeout', title: 'Clear the Shot', job: 'Remove the Ember shot stone from the house.',
-    stones: [{ team: 1, x: 24.5, y: 0.15 }], goal: 'remove' },
-  { id: 'double', title: 'The Double', job: 'Take out BOTH Ember stones in the house.',
-    stones: [{ team: 1, x: 24.2, y: -0.55 }, { team: 1, x: 24.95, y: 0.5 }], goal: 'double' },
-  { id: 'freeze', title: 'Freeze to It', job: 'Freeze: stop touching the Ember stone, in front of it.',
-    stones: [{ team: 1, x: 24.5, y: 0 }], goal: 'freeze' },
-  { id: 'around', title: 'Around the Guard', job: 'Curl around the guard and out-count the Ember stone.',
-    stones: [{ team: 1, x: 21.2, y: 0 }, { team: 1, x: 24.9, y: 0.75 }], goal: 'around' },
-];
-
-export const SHOT_NAMES = [
-  [0.00, 'a whisper guard'], [0.20, 'guard weight'], [0.36, 'draw weight'],
-  [0.48, 'hack weight'], [0.62, 'control take-out'], [0.80, 'firm take-out'],
-  [0.94, 'peel weight'], [1.01, 'full blast'],
-];
-
-export function shotNameFor(power) {
-  for (const [limit, name] of SHOT_NAMES) if (power < limit) return name;
-  return 'full blast';
+function shotNameForWeight(fraction) {
+  for (const w of SHOT_WEIGHTS) if (fraction <= w.upTo) return w.name;
+  return 'peel weight';
 }
 
-export function speedForPower(power) {
-  return PHYSICS.minSpeed + (PHYSICS.maxSpeed - PHYSICS.minSpeed) * power;
+function weightToSpeed(fraction) {
+  // Curling weights live in a narrow band: guard and draw differ by a
+  // whisper, take-out and peel by a shout. A power curve gives the
+  // gauge fine control where draws are made.
+  return PHYSICS.minWeight +
+    (PHYSICS.maxWeight - PHYSICS.minWeight) * Math.pow(fraction, 1.6);
 }
 
-export function powerForSpeed(speed) {
-  return (speed - PHYSICS.minSpeed) / (PHYSICS.maxSpeed - PHYSICS.minSpeed);
+// Ice changes over a game: pebble wears, the sheet quickens and curls a
+// little more each end. Ladder rinks start from different baselines.
+function iceForEnd(endNumber, rink) {
+  const wear = (endNumber - 1) * 0.012;
+  return {
+    friction: PHYSICS.friction * (rink ? rink.speed : 1) * (1 - wear),
+    curl: (rink ? rink.curl : 1) * (1 + wear * 1.6),
+    label: wear < 0.02 ? 'keen' : wear < 0.06 ? 'worn-in' : 'slick & swingy',
+  };
 }
 
-// Weight that stops a stone at distance d on clean ice (no sweep, no curl loss).
-export function drawSpeed(distance) {
-  return Math.sqrt(2 * PHYSICS.friction * Math.max(0, distance));
-}
+const TEAM = { YOU: 0, OPP: 1 };
+const TEAM_COLOURS = ['#e23b3b', '#f5b93f'];
+const TEAM_COLOURS_CB = ['#0072b2', '#e69f00']; // colour-blind-safe pair

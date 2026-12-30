@@ -1,1 +1,6 @@
-[{"name":"1-cover.jpg","query":"?shot=cover"},{"name":"2-menu.jpg","query":"?shot=menu"},{"name":"3-challenge.jpg","query":"?shot=challenge"},{"name":"4-end-score.jpg","query":"?shot=endscore"}]
+[
+  { "name": "1-cover.jpg", "query": "?shot=cover" },
+  { "name": "2-menu.jpg", "query": "?shot=menu" },
+  { "name": "3-house-zoom.jpg", "query": "?shot=zoom" },
+  { "name": "4-ladder.jpg", "query": "?shot=ladder" }
+]

@@ -1,70 +1,123 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aurora Ice — Curling Under the Northern Lights</title>
+<title>Aurora Sheet Championship — Curling</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
   <header id="topbar">
-    <div id="brand">
-      <div id="brandMark" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span></div>
-      <div>
-        <h1>AURORA ICE</h1>
-        <p>Curling under the northern lights</p>
-      </div>
+    <div id="brand"><span id="brand-mark">◉</span> AURORA SHEET <small>CHAMPIONSHIP CURLING</small></div>
+    <div id="scoreboard" aria-label="Scoreboard">
+      <div class="team-chip" id="chip-you"><span class="dot red"></span><b id="name-you">YOU</b><strong id="score-you">0</strong><em id="hammer-you" title="Hammer">🔨</em></div>
+      <div id="end-box">END <b id="end-now">1</b>/<span id="end-total">8</span><small id="stones-left">8 stones each</small></div>
+      <div class="team-chip" id="chip-opp"><span class="dot gold"></span><b id="name-opp">RIVAL</b><strong id="score-opp">0</strong><em id="hammer-opp" title="Hammer"></em></div>
     </div>
-    <div id="scoreboard" aria-label="Scoreboard"></div>
-    <div id="topButtons">
-      <button id="btnMenu" type="button">Menu</button>
-      <button id="btnHelp" type="button">Help</button>
-      <button id="btnSound" type="button">Sound on</button>
-      <button id="btnPause" type="button">Pause</button>
+    <div id="top-actions">
+      <button id="btn-sound" title="Sound (M)">♪</button>
+      <button id="btn-help" title="Help (H)">?</button>
+      <button id="btn-menu" title="Menu">☰</button>
     </div>
   </header>
 
-  <main id="stageWrap">
-    <canvas id="sheet" width="1280" height="560"></canvas>
-    <div id="banner" class="hidden"></div>
-    <div id="overlay" class="hidden"></div>
-  </main>
+  <main id="stage">
+    <canvas id="sheet" width="1280" height="620"></canvas>
 
-  <footer id="controlbar">
-    <div id="turnBox">
-      <div id="turnLabel">End 1 · Aurora to throw</div>
-      <div id="message">Aim with the mouse, pick a curl, then hold and release to deliver.</div>
-    </div>
-    <div id="meters">
-      <div class="meter" id="curlMeter">
-        <label>Curl <span id="curlValue">out-turn</span></label>
-        <div class="track curlTrack"><div id="curlNeedle"></div><div class="curlCenter"></div></div>
-        <div class="meterKeys"><span>Q in-turn</span><span>E out-turn</span></div>
+    <section id="panel-menu" class="panel">
+      <h1>Aurora Sheet<br><span>Championship Curling</span></h1>
+      <p class="tagline">Draw, guard, freeze and take out under the northern lights.
+      Real curl, sweeping that bends the line, the five-rock free-guard rule,
+      hammer strategy — and eight rivals who plan on the same physics you play.</p>
+      <div class="menu-grid">
+        <button class="mode-card" data-mode="quick"><b>🏆 Quick Match</b><span>8 ends vs an AI skip</span></button>
+        <button class="mode-card" data-mode="ladder"><b>🪜 Aurora Ladder</b><span>8 rivals, rising ice</span></button>
+        <button class="mode-card" data-mode="challenge"><b>🎯 Shot Challenges</b><span>8 one-stone puzzles</span></button>
+        <button class="mode-card" data-mode="doubles"><b>👥 Mixed Doubles</b><span>6 stones, pre-placed</span></button>
+        <button class="mode-card" data-mode="hotseat"><b>🪑 Hotseat</b><span>Two humans, one sheet</span></button>
+        <button class="mode-card" data-mode="practice"><b>🧹 Practice Ice</b><span>Drills with target rings</span></button>
       </div>
-      <div class="meter" id="powerMeter">
-        <label>Weight <span id="powerValue">draw</span></label>
-        <div class="track powerTrack"><div id="powerFill"></div><div class="powerTick" style="left:34%"></div><div class="powerTick" style="left:62%"></div></div>
-        <div class="meterKeys"><span>guard</span><span>draw</span><span>take-out</span></div>
+      <div class="menu-row">
+        <label>Ends <select id="opt-ends"><option>4</option><option>6</option><option selected>8</option><option>10</option></select></label>
+        <label>Rival <select id="opt-diff"><option value="0">Club</option><option value="1" selected>Provincial</option><option value="2">World</option></select></label>
+        <label><input type="checkbox" id="opt-colorblind"> Colour-blind stones</label>
+        <label><input type="checkbox" id="opt-motion"> Reduced motion</label>
       </div>
-      <div class="meter" id="sweepMeter">
-        <label>Sweep stamina <span id="sweepValue">ready</span></label>
-        <div class="track sweepTrack"><div id="sweepFill"></div></div>
-        <div class="meterKeys"><span>hold S / mouse while sliding</span></div>
+      <p class="keys">Mouse aims · hold &amp; release throws · hold mouse/Space while sliding to sweep ·
+      Q/E curl · A/D fine aim · T preview · R replay · P pause · H help</p>
+    </section>
+
+    <section id="panel-ladder" class="panel hidden">
+      <h2>🪜 The Aurora Ladder</h2>
+      <p class="tagline">Beat each skip to climb. Later ice is faster and curls more;
+      later skips search deeper before they throw.</p>
+      <div id="ladder-list"></div>
+      <button class="ghost" data-back>← Back</button>
+    </section>
+
+    <section id="panel-challenge" class="panel hidden">
+      <h2>🎯 Shot Challenges</h2>
+      <p class="tagline">One stone, one problem. The house is already crowded — solve it.</p>
+      <div id="challenge-list"></div>
+      <button class="ghost" data-back>← Back</button>
+    </section>
+
+    <section id="panel-help" class="panel hidden">
+      <h2>How to play</h2>
+      <ul class="help-list">
+        <li><b>Aim</b> with the mouse (A/D nudges). The dotted line previews the curl.</li>
+        <li><b>Weight</b>: hold mouse or Space to charge, release to deliver. The gauge is marked in shot names — guard, draw, hack, take-out.</li>
+        <li><b>Curl</b>: Q = in-turn, E = out-turn. A stone curls more as it slows.</li>
+        <li><b>Sweep</b>: hold mouse/Space while your stone slides. Sweeping carries it farther and holds the line straighter — watch the brush trail.</li>
+        <li><b>Scoring</b>: only the team closest to the button scores, one point per stone closer than the rival's best.</li>
+        <li><b>Hammer</b>: last stone of the end. Score and you give it up; blank the end and you keep it.</li>
+        <li><b>Free-guard zone</b>: until the sixth stone, a guard between hog line and house cannot be removed.</li>
+        <li><b>Hog line</b>: a stone that stops short of the far hog line without touching another is removed.</li>
+      </ul>
+      <button class="ghost" data-back>← Back</button>
+    </section>
+
+    <section id="panel-end" class="panel hidden">
+      <h2 id="end-title">End 1 scored</h2>
+      <p id="end-detail" class="tagline"></p>
+      <div id="end-table"></div>
+      <button id="btn-next-end" class="primary">Next end →</button>
+    </section>
+
+    <div id="hud">
+      <div id="commentary">Welcome to the sheet.</div>
+      <div id="shot-readout">
+        <span id="readout-turn">Your stone</span>
+        <span id="readout-curl">curl ⟳ in-turn</span>
+        <span id="readout-ice">ice: keen · curl 1.0×</span>
+        <span id="readout-winprob">win chance 50%</span>
+      </div>
+      <div id="weight-wrap">
+        <div id="weight-labels"><span>guard</span><span>draw</span><span>hack</span><span>take-out</span><span>peel</span></div>
+        <div id="weight-bar"><div id="weight-fill"></div><div id="weight-needle"></div></div>
+      </div>
+      <div id="hud-buttons">
+        <button id="btn-preview">Preview T</button>
+        <button id="btn-replay">Replay R</button>
+        <button id="btn-zoom">House zoom Z</button>
+        <button id="btn-concede">Concede</button>
       </div>
     </div>
-    <div id="shotButtons">
-      <button id="btnPreview" type="button">Preview: on</button>
-      <button id="btnReplay" type="button">Replay shot</button>
-      <button id="btnSweep" type="button">Sweep!</button>
-    </div>
+  </main>
+  <footer id="statsbar">
+    <span id="stat-draw">Draws 0/0</span><span id="stat-takeout">Take-outs 0/0</span>
+    <span id="stat-guard">Guards 0/0</span><span id="stat-sweep">Swept 0.0s</span>
+    <span id="stat-best">Best shot —</span><span class="spacer"></span>
+    <span>Static files · no network · keyboard + mouse + touch</span>
   </footer>
-  <div id="hintbar">
-    <span><b>Mouse</b> aim</span><span><b>A / D</b> fine aim</span><span><b>Q / E</b> curl</span>
-    <span><b>Hold Space</b> charge weight, release to throw</span><span><b>Hold S</b> sweep</span>
-    <span><b>T</b> preview</span><span><b>R</b> replay</span><span><b>P</b> pause</span><span><b>H</b> help</span><span><b>M</b> mute</span>
-  </div>
 </div>
-<script type="module" src="src/main.js"></script>
+<script src="src/config.js"></script>
+<script src="src/physics.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/modes.js"></script>
+<script src="src/render.js"></script>
+<script src="src/main.js"></script>
 </body>
 </html>
